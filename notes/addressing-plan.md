@@ -38,3 +38,10 @@
      | (reservation)   |     | (pool)          |
      +-----------------+     +-----------------+
 ```
+
+## Interface names on dns-server
+
+| Interface | Network | Address |
+|---|---|---|
+| enp1s0 | default (NAT, internet for apt) | DHCP from libvirt |
+| enp7s0 | labnet (lab) | 10.10.10.1/24 static |
