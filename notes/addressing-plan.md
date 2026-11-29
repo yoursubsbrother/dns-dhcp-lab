@@ -45,3 +45,8 @@
 |---|---|---|
 | enp1s0 | default (NAT, internet for apt) | DHCP from libvirt |
 | enp7s0 | labnet (lab) | 10.10.10.1/24 static |
+
+## Pool vs reservation
+
+- **Pool (client2):** the server hands out any free address from 10.10.10.100-150. The address can change when the lease expires.
+- **Reservation (client1):** the server matches the client's MAC address and always gives it 10.10.10.50, which is outside the pool.
