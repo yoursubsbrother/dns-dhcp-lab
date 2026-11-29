@@ -62,3 +62,11 @@ Use this order for every scenario. Stop at the first step that fails.
 - **Fix:** removed the manual address (`ip addr flush dev enp1s0`) and brought the interface up again with DHCP (`ifup enp1s0`), so client2 returned to the pool.
 - **Verified:** after flushing the server's ARP entry, `arping` got 5 of 5 replies from one MAC (client1), and the lease file showed client2 back on `10.10.10.127`.
 - **Interview sentence:** if a host works sometimes and fails other times, I check for a duplicate IP with `arping` and look for two MAC addresses answering.
+
+### Scenario 6: Firewall blocking DHCP (port 67)
+- **Symptom:** after renewing, client1 fell back to a self-assigned `169.254.253.195/16` with no default route via `10.10.10.1`, the same symptom as Scenario 1.
+- **Diagnosis:** link UP, IP self-assigned, no gateway. On the server, dnsmasq was `active` (so not Scenario 1), and `sudo ufw status numbered` had no `67/udp` rule. The journal showed no `DHCPDISCOVER` from the failed renew, so the request never reached dnsmasq. The kernel log had no `UFW BLOCK` lines because `/etc/ufw/after.rules` sends traffic for `--dport 67` straight to the default policy without logging it.
+- **Root cause:** `sudo ufw delete allow 67/udp` closed the port that DHCP clients use to reach the server, and the firewall dropped their requests silently.
+- **Fix:** `sudo ufw allow 67/udp`, then renewed the lease on the client.
+- **Verified:** the client got `10.10.10.50/24` with `default via 10.10.10.1`, and `dig web.lab.local +short` returned `10.10.10.1`.
+- **Interview sentence:** if a client self-assigns a 169.254 address but the DHCP service is running, I check whether a firewall is dropping UDP port 67 before I touch the DHCP config.
